@@ -22,20 +22,31 @@ export default function LoginPage() {
 
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
+
+      console.log("Attempting login...");
+
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
-      if (error) {
-        setError(error.message);
+      console.log("Auth response:", { data, error: authError });
+
+      if (authError) {
+        setError(authError.message);
         setLoading(false);
         return;
       }
 
-      router.push("/");
-      router.refresh();
+      if (data.session) {
+        console.log("Session established, redirecting...");
+        window.location.href = "/";
+      } else {
+        setError("Login succeeded but no session was created");
+        setLoading(false);
+      }
     } catch (err) {
+      console.error("Login error:", err);
       setError(err instanceof Error ? err.message : "An error occurred");
       setLoading(false);
     }
