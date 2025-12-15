@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Client, ClientStatus, FollowUpMethod } from "@/lib/types";
+import { logClientCreated, logClientUpdated } from "@/lib/activity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +19,11 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 
+interface User {
+  id: string;
+  email: string;
+}
+
 interface ClientFormProps {
   client?: Client;
   mode: "create" | "edit";
@@ -27,6 +33,22 @@ export function ClientForm({ client, mode }: ClientFormProps) {
   const router = useRouter();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
+  const [users, setUsers] = useState<User[]>([]);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  // Fetch available users for assignment
+  useEffect(() => {
+    async function fetchUsers() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        setCurrentUser({ id: user.id, email: user.email || "" });
+        // For now, just include current user in the list
+        // In production, you'd fetch all users from profiles table
+        setUsers([{ id: user.id, email: user.email || "" }]);
+      }
+    }
+    fetchUsers();
+  }, [supabase.auth]);
 
   const [formData, setFormData] = useState({
     company_name: client?.company_name || "",
@@ -42,6 +64,8 @@ export function ClientForm({ client, mode }: ClientFormProps) {
     last_contact_result: client?.last_contact_result || "",
     next_follow_up_date: client?.next_follow_up_date || "",
     notes: client?.notes || "",
+    assigned_to: client?.assigned_to || "",
+    assigned_to_name: client?.assigned_to_name || "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -62,6 +86,8 @@ export function ClientForm({ client, mode }: ClientFormProps) {
       last_contact_result: formData.last_contact_result || null,
       next_follow_up_date: formData.next_follow_up_date || null,
       notes: formData.notes || null,
+      assigned_to: formData.assigned_to || null,
+      assigned_to_name: formData.assigned_to_name || null,
     };
 
     if (mode === "create") {
@@ -77,9 +103,15 @@ export function ClientForm({ client, mode }: ClientFormProps) {
         return;
       }
 
+      // Log activity
+      await logClientCreated(data.id, data.company_name, cleanedData);
+
       toast.success("Client created successfully");
       router.push(`/clients/${data.id}`);
     } else {
+      // Store old data for activity log
+      const oldData = { ...client };
+
       const { error } = await supabase
         .from("clients")
         .update(cleanedData)
@@ -90,6 +122,14 @@ export function ClientForm({ client, mode }: ClientFormProps) {
         setLoading(false);
         return;
       }
+
+      // Log activity with before/after values
+      await logClientUpdated(
+        client!.id,
+        cleanedData.company_name,
+        oldData as Record<string, unknown>,
+        cleanedData as Record<string, unknown>
+      );
 
       toast.success("Client updated successfully");
       router.refresh();
@@ -154,6 +194,36 @@ export function ClientForm({ client, mode }: ClientFormProps) {
                 setFormData({ ...formData, referred_by: e.target.value })
               }
             />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="assigned_to">Assigned To</Label>
+            <Select
+              value={formData.assigned_to || "unassigned"}
+              onValueChange={(value) => {
+                if (value === "unassigned") {
+                  setFormData({ ...formData, assigned_to: "", assigned_to_name: "" });
+                } else {
+                  const user = users.find((u) => u.id === value);
+                  setFormData({
+                    ...formData,
+                    assigned_to: value,
+                    assigned_to_name: user?.email.split("@")[0] || "",
+                  });
+                }
+              }}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select owner" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="unassigned">Unassigned</SelectItem>
+                {users.map((user) => (
+                  <SelectItem key={user.id} value={user.id}>
+                    {user.email.split("@")[0]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
       </Card>

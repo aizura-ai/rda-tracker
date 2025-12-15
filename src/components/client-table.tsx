@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 import { Client } from "@/lib/types";
+import { exportClientsToCSV } from "@/lib/export";
 import { ExpiryBadge } from "@/components/expiry-badge";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -22,13 +25,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { format, parseISO } from "date-fns";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowUpDown, User, Download } from "lucide-react";
+import { toast } from "sonner";
 
 interface ClientTableProps {
   clients: Client[];
 }
 
-type SortField = "company_name" | "client_status" | "trade_license_expiry" | "next_follow_up_date";
+type SortField = "company_name" | "client_status" | "trade_license_expiry" | "next_follow_up_date" | "assigned_to_name";
 type SortDirection = "asc" | "desc";
 
 const statusColors: Record<string, string> = {
@@ -46,10 +50,22 @@ const statusLabels: Record<string, string> = {
 };
 
 export function ClientTable({ clients }: ClientTableProps) {
+  const supabase = createClient();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [ownerFilter, setOwnerFilter] = useState<string>("all");
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [sortField, setSortField] = useState<SortField>("company_name");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+
+  // Get current user for "My Clients" filter
+  useEffect(() => {
+    async function getUser() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) setCurrentUserId(user.id);
+    }
+    getUser();
+  }, [supabase.auth]);
 
   const filteredClients = useMemo(() => {
     let result = [...clients];
@@ -69,6 +85,13 @@ export function ClientTable({ clients }: ClientTableProps) {
       result = result.filter((c) => c.client_status === statusFilter);
     }
 
+    // Owner filter
+    if (ownerFilter === "mine" && currentUserId) {
+      result = result.filter((c) => c.assigned_to === currentUserId);
+    } else if (ownerFilter === "unassigned") {
+      result = result.filter((c) => !c.assigned_to);
+    }
+
     // Sort
     result.sort((a, b) => {
       let aVal = a[sortField];
@@ -84,7 +107,7 @@ export function ClientTable({ clients }: ClientTableProps) {
     });
 
     return result;
-  }, [clients, search, statusFilter, sortField, sortDirection]);
+  }, [clients, search, statusFilter, ownerFilter, currentUserId, sortField, sortDirection]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -109,7 +132,7 @@ export function ClientTable({ clients }: ClientTableProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-4">
         <Input
           placeholder="Search by company or contact..."
           value={search}
@@ -128,6 +151,30 @@ export function ClientTable({ clients }: ClientTableProps) {
             <SelectItem value="not_potential">Not Potential</SelectItem>
           </SelectContent>
         </Select>
+        <Select value={ownerFilter} onValueChange={setOwnerFilter}>
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="All Clients" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Clients</SelectItem>
+            <SelectItem value="mine">My Clients</SelectItem>
+            <SelectItem value="unassigned">Unassigned</SelectItem>
+          </SelectContent>
+        </Select>
+        <div className="ml-auto">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              exportClientsToCSV(filteredClients);
+              toast.success(`Exported ${filteredClients.length} clients`);
+            }}
+            className="transition-all duration-200 hover:scale-[1.02]"
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       <div className="rounded-md border bg-white">
@@ -137,6 +184,7 @@ export function ClientTable({ clients }: ClientTableProps) {
               <SortableHeader field="company_name">Company</SortableHeader>
               <TableHead>Contact</TableHead>
               <SortableHeader field="client_status">Status</SortableHeader>
+              <SortableHeader field="assigned_to_name">Owner</SortableHeader>
               <SortableHeader field="trade_license_expiry">License Expiry</SortableHeader>
               <SortableHeader field="next_follow_up_date">Next Follow-Up</SortableHeader>
             </TableRow>
@@ -144,13 +192,13 @@ export function ClientTable({ clients }: ClientTableProps) {
           <TableBody>
             {filteredClients.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-gray-500 py-8">
+                <TableCell colSpan={6} className="text-center text-gray-500 py-8">
                   No clients found
                 </TableCell>
               </TableRow>
             ) : (
               filteredClients.map((client) => (
-                <TableRow key={client.id} className="hover:bg-gray-50">
+                <TableRow key={client.id} className="transition-colors hover:bg-gray-50">
                   <TableCell>
                     <Link
                       href={`/clients/${client.id}`}
@@ -166,6 +214,16 @@ export function ClientTable({ clients }: ClientTableProps) {
                     <Badge className={statusColors[client.client_status]}>
                       {statusLabels[client.client_status]}
                     </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {client.assigned_to_name ? (
+                      <div className="flex items-center gap-1.5 text-sm text-gray-600">
+                        <User className="h-3.5 w-3.5" />
+                        {client.assigned_to_name}
+                      </div>
+                    ) : (
+                      <span className="text-gray-400">-</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <ExpiryBadge expiryDate={client.trade_license_expiry} />

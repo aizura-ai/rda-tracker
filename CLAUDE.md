@@ -1,58 +1,74 @@
 # RDA Client Tracker
 
+**Aizura Client Project** | Part of ATLAS system
+
+---
+
+## Context Loading
+
+On session start, read:
+1. `~/CLAUDE.md` - Master ATLAS instructions
+2. `./log.md` - Project state (where we left off)
+
+Reference as needed:
+- `~/projects/aizura/research/design/` - UI patterns, code snippets
+- `~/projects/aizura/research/backend/` - Database, API patterns
+
+---
+
 ## Project Overview
-- **Goal**: Client tracking CRM for RDA (tax consultancy, Dubai)
-- **Timeline**: Ship MVP in 1 week
-- **Users**: 2 (Mohammad Zayyad, Youssef Madbouly)
+
+| Field | Value |
+|-------|-------|
+| **Client** | RDA (tax consultancy, Business Bay, Dubai) |
+| **Users** | Mohammad Zayyad, Youssef Madbouly |
+| **Deliverable** | Client Tracker CRM (replaces Excel) |
+| **Status** | MVP shipped, Phase 2 in progress |
+| **Revenue** | Free MVP (hook), paid features via roadmap |
+| **Deployed** | Vercel (free tier) |
+| **Database** | Supabase PostgreSQL |
+
+---
 
 ## Tech Stack
+
 - **Framework**: Next.js 14+ (App Router)
 - **Database**: Supabase PostgreSQL
 - **Auth**: Supabase Auth (email/password)
 - **UI**: Tailwind CSS + shadcn/ui
 - **Hosting**: Vercel (free tier)
 
+---
+
 ## Key Constraints
+
 - NO automated email alerts (dashboard checking only)
 - NO file uploads
 - NO complex roles (2 users, both full access)
 - NO localStorage/sessionStorage
 - Data loaded via script, not UI upload
 
-## File Structure
+---
+
+## Project Structure
+
 ```
-src/
-├── app/
-│   ├── (auth)/
-│   │   └── login/page.tsx        # Login form
-│   ├── (dashboard)/
-│   │   ├── layout.tsx            # Sidebar + header
-│   │   ├── page.tsx              # Dashboard home
-│   │   ├── clients/
-│   │   │   ├── page.tsx          # Client list
-│   │   │   ├── [id]/page.tsx     # Client detail/edit
-│   │   │   └── new/page.tsx      # Add client
-│   │   └── expiring/page.tsx     # Expiring licenses view
-│   └── layout.tsx                # Root layout
-├── components/
-│   ├── ui/                       # shadcn components
-│   ├── client-table.tsx
-│   ├── client-form.tsx
-│   ├── dashboard-stats.tsx
-│   ├── expiry-badge.tsx
-│   ├── sidebar.tsx
-│   └── header.tsx
-├── lib/
-│   ├── supabase/
-│   │   ├── client.ts             # Browser client
-│   │   ├── server.ts             # Server client
-│   │   └── middleware.ts         # Auth middleware helper
-│   ├── types.ts
-│   └── utils.ts
-└── middleware.ts                 # Route protection
+./
+├── CLAUDE.md           # This file
+├── log.md              # Session history
+├── docs/               # Project documents
+│   ├── meeting-notes.md
+│   ├── mvp-plan.md
+│   ├── roadmap.md
+│   └── demo-script.md
+├── scripts/            # DB migrations, data scripts
+└── src/                # Next.js app code
 ```
 
+---
+
 ## Database Schema
+
 ```sql
 -- clients table
 id uuid PRIMARY KEY
@@ -69,11 +85,40 @@ last_contact_date date
 last_contact_result text
 next_follow_up_date date
 notes text
+assigned_to uuid
+assigned_to_name text
 created_at timestamptz
 updated_at timestamptz
+
+-- documents table (Phase 2)
+id uuid PRIMARY KEY
+client_id uuid REFERENCES clients
+document_type text
+document_name text
+expiry_date date
+status text
+notes text
+created_at timestamptz
+updated_at timestamptz
+
+-- activity_log table (Phase 2)
+id uuid PRIMARY KEY
+user_id uuid
+user_email text
+action text
+entity_type text
+entity_id uuid
+entity_name text
+old_values jsonb
+new_values jsonb
+changed_fields text[]
+created_at timestamptz
 ```
 
+---
+
 ## Coding Standards
+
 - TypeScript strict mode
 - Server components by default, "use client" only when needed
 - All colors via Tailwind classes (no inline hex)
@@ -81,30 +126,63 @@ updated_at timestamptz
 - Handle loading and error states
 - No `any` types
 
-## Supabase Integration (CRITICAL)
+---
+
+## Supabase Integration
+
 - Use `@supabase/ssr` package (NOT auth-helpers)
 - TWO separate clients: browser (client.ts) and server (server.ts)
 - Middleware REQUIRED for session refresh
 - Use `getUser()` NOT `getSession()` for validation
 - Call `revalidatePath()` after mutations
 
-## Component Library
-shadcn/ui components to use:
-- Button, Input, Label, Textarea, Select
-- Card, Table, Badge, Dialog
-- DropdownMenu (for user menu)
-- Toast/Sonner (for notifications)
+---
 
 ## Design System
+
 - Primary: Teal/blue tones
 - Status badges: Red (critical), Yellow (warning), Green (ok), Gray (neutral)
 - Expiry logic: ≤10 days = red, 11-30 = yellow, 31-90 = green, >90 = gray
+- Hover transitions: 200ms, subtle scale on interactive elements
 
-## Out of Scope (Do NOT Build)
-- Email notifications
-- Excel import UI
-- Document uploads
-- Approval workflows
-- Complex RBAC
-- Dark mode
-- Mobile app
+---
+
+## Branches
+
+| Branch | Purpose |
+|--------|---------|
+| `main` | MVP - stable, deployed |
+| `feature/phase-2` | Phase 2 features (documents, activity log, assignment) |
+
+---
+
+## Session Flow
+
+### Start
+```
+## Session Start
+
+**Project:** RDA Tracker
+**Branch:** [current branch]
+**Last session:** [from log.md]
+**Where we left off:** [from log.md]
+
+**Ready to:** [clear starting point]
+```
+
+### Work
+- Reference `~/projects/aizura/research/` for patterns as needed
+- Track files in every message
+
+### End
+Run `/wrap` → update `./log.md` only
+
+---
+
+## File Tracking (REQUIRED)
+
+Every message ends with:
+```
+---
+**Files:** [none] | Added: [list] | Modified: [list]
+```

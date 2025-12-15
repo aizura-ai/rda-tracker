@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Users, AlertTriangle } from "lucide-react";
+import { LayoutDashboard, Users, AlertTriangle, FileText } from "lucide-react";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Clients", href: "/clients", icon: Users },
+  { name: "Documents", href: "/documents/expiring", icon: FileText },
   { name: "Expiring", href: "/expiring", icon: AlertTriangle },
 ];
 
