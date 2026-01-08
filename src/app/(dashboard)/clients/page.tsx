@@ -21,7 +21,7 @@ export default async function ClientsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Clients</h1>
-          <p className="text-gray-600">Manage your client portfolio</p>
+          <p className="text-rda-brown">Manage your client portfolio</p>
         </div>
         <Button asChild>
           <Link href="/clients/new">

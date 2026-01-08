@@ -122,7 +122,7 @@ export default async function DocumentsExpiringPage() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold">Documents Expiring</h1>
-        <p className="text-gray-600">
+        <p className="text-rda-brown">
           Track all documents expiring across all clients
         </p>
       </div>
@@ -167,7 +167,7 @@ export default async function DocumentsExpiringPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">
+            <CardTitle className="text-sm font-medium text-rda-brown">
               Upcoming (31-90 days)
             </CardTitle>
           </CardHeader>
@@ -183,9 +183,9 @@ export default async function DocumentsExpiringPage() {
       {totalExpiring === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <FileText className="mx-auto h-12 w-12 text-gray-400" />
+            <FileText className="mx-auto h-12 w-12 text-rda-tan" />
             <h3 className="mt-4 text-lg font-medium">No documents expiring</h3>
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-rda-brown/70">
               All documents are valid for more than 90 days
             </p>
           </CardContent>
@@ -335,7 +335,7 @@ export default async function DocumentsExpiringPage() {
                   return (
                     <TableRow
                       key={doc.id}
-                      className="transition-colors hover:bg-gray-50"
+                      className="transition-colors hover:bg-rda-tan/10"
                     >
                       <TableCell className="font-medium">
                         {doc.document_name ||

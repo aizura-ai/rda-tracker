@@ -57,7 +57,7 @@ export default async function ExpiringPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Expiring Licenses</h1>
-        <p className="text-gray-600">Track trade license expirations</p>
+        <p className="text-rda-brown">Track trade license expirations</p>
       </div>
 
       <div className="flex gap-2">
@@ -67,8 +67,8 @@ export default async function ExpiringPage({ searchParams }: PageProps) {
             href={`/expiring?days=${filter.value}`}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
               daysFilter === filter.value
-                ? "bg-gray-900 text-white"
-                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                ? "bg-rda-burgundy text-rda-offwhite"
+                : "bg-rda-tan/20 text-rda-brown hover:bg-rda-tan/30"
             }`}
           >
             {filter.label}
@@ -97,7 +97,7 @@ export default async function ExpiringPage({ searchParams }: PageProps) {
                     <TableCell>
                       <Link
                         href={`/clients/${client.id}`}
-                        className="font-medium text-blue-600 hover:underline"
+                        className="font-medium text-rda-burgundy hover:underline"
                       >
                         {client.company_name}
                       </Link>
@@ -142,11 +142,11 @@ export default async function ExpiringPage({ searchParams }: PageProps) {
                 </TableRow>
               ) : (
                 upcoming.map((client) => (
-                  <TableRow key={client.id} className="hover:bg-gray-50">
+                  <TableRow key={client.id} className="hover:bg-rda-tan/10">
                     <TableCell>
                       <Link
                         href={`/clients/${client.id}`}
-                        className="font-medium text-blue-600 hover:underline"
+                        className="font-medium text-rda-burgundy hover:underline"
                       >
                         {client.company_name}
                       </Link>

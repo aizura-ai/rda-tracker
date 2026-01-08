@@ -53,10 +53,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-rda-offwhite px-4">
+      <Card className="w-full max-w-md border-rda-tan/20">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">RDA Client Tracker</CardTitle>
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded bg-rda-burgundy">
+            <span className="text-xl font-black text-rda-offwhite">R</span>
+          </div>
+          <CardTitle className="text-2xl font-bold text-rda-black">RDA Client Tracker</CardTitle>
           <CardDescription>Sign in to manage your clients</CardDescription>
         </CardHeader>
         <CardContent>

@@ -58,6 +58,14 @@ const config: Config = {
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
+  			},
+  			// RDA Brand Colors
+  			rda: {
+  				black: '#0A0908',
+  				burgundy: '#49111C',
+  				offwhite: '#F2F4F3',
+  				tan: '#A9927D',
+  				brown: '#5E503F',
   			}
   		}
   	}

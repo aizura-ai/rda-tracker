@@ -202,7 +202,7 @@ export function ClientTable({ clients }: ClientTableProps) {
                   <TableCell>
                     <Link
                       href={`/clients/${client.id}`}
-                      className="font-medium text-blue-600 hover:underline"
+                      className="font-medium text-rda-burgundy hover:underline"
                     >
                       {client.company_name}
                     </Link>

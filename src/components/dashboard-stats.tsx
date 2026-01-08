@@ -13,8 +13,8 @@ export function DashboardStats({ totalClients, followUpsDue, expiringSoon }: Sta
       name: "Total Clients",
       value: totalClients,
       icon: Users,
-      color: "text-blue-600",
-      bgColor: "bg-blue-100",
+      color: "text-rda-burgundy",
+      bgColor: "bg-rda-burgundy/10",
     },
     {
       name: "Follow-ups Due",
@@ -37,7 +37,7 @@ export function DashboardStats({ totalClients, followUpsDue, expiringSoon }: Sta
       {stats.map((stat) => (
         <Card key={stat.name}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">
+            <CardTitle className="text-sm font-medium text-rda-brown">
               {stat.name}
             </CardTitle>
             <div className={`rounded-full p-2 ${stat.bgColor}`}>

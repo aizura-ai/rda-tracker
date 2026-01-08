@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Client, ClientStatus, FollowUpMethod } from "@/lib/types";
-import { logClientCreated, logClientUpdated } from "@/lib/activity";
+import { logClientCreatedClient, logClientUpdatedClient } from "@/lib/activity-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,7 +104,7 @@ export function ClientForm({ client, mode }: ClientFormProps) {
       }
 
       // Log activity
-      await logClientCreated(data.id, data.company_name, cleanedData);
+      await logClientCreatedClient(data.id, data.company_name, cleanedData);
 
       toast.success("Client created successfully");
       router.push(`/clients/${data.id}`);
@@ -124,7 +124,7 @@ export function ClientForm({ client, mode }: ClientFormProps) {
       }
 
       // Log activity with before/after values
-      await logClientUpdated(
+      await logClientUpdatedClient(
         client!.id,
         cleanedData.company_name,
         oldData as Record<string, unknown>,

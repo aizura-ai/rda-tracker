@@ -45,7 +45,7 @@ import {
   type DocumentStatus,
 } from "@/lib/constants";
 import type { Document } from "@/lib/types";
-import { logDocumentAdded, logDocumentUpdated, logDocumentDeleted } from "@/lib/activity";
+import { logDocumentAddedClient, logDocumentUpdatedClient, logDocumentDeletedClient } from "@/lib/activity-client";
 
 interface DocumentListProps {
   documents: Document[];
@@ -145,7 +145,7 @@ export function DocumentList({ documents, clientId, clientName }: DocumentListPr
       if (error) throw error;
 
       // Log activity
-      await logDocumentAdded(clientId, clientName, {
+      await logDocumentAddedClient(clientId, clientName, {
         document_type: formData.document_type,
         document_name: formData.document_name || DOCUMENT_TYPE_LABELS[formData.document_type],
         expiry_date: formData.expiry_date || null,
@@ -185,7 +185,7 @@ export function DocumentList({ documents, clientId, clientName }: DocumentListPr
       if (error) throw error;
 
       // Log activity
-      await logDocumentUpdated(clientId, clientName, oldData, {
+      await logDocumentUpdatedClient(clientId, clientName, oldData, {
         document_type: formData.document_type,
         document_name: formData.document_name,
         expiry_date: formData.expiry_date,
@@ -219,7 +219,7 @@ export function DocumentList({ documents, clientId, clientName }: DocumentListPr
       if (error) throw error;
 
       // Log activity
-      await logDocumentDeleted(clientId, clientName, {
+      await logDocumentDeletedClient(clientId, clientName, {
         document_type: deleteDoc.document_type,
         document_name: deleteDoc.document_name,
       });

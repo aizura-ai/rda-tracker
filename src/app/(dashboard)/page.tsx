@@ -78,7 +78,7 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="text-gray-600">Overview of your client portfolio</p>
+        <p className="text-rda-brown">Overview of your client portfolio</p>
       </div>
 
       <DashboardStats
@@ -105,11 +105,11 @@ export default async function DashboardPage() {
                   <Link
                     key={client.id}
                     href={`/clients/${client.id}`}
-                    className="flex items-center justify-between rounded-lg border p-3 transition-all duration-200 hover:border-gray-300 hover:bg-gray-50"
+                    className="flex items-center justify-between rounded-lg border p-3 transition-all duration-200 hover:border-rda-tan/50 hover:bg-rda-tan/10"
                   >
                     <div>
                       <p className="font-medium">{client.company_name}</p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-rda-brown/70">
                         {client.follow_up_method || "No method set"}
                         {client.last_contact_date &&
                           ` • Last: ${format(parseISO(client.last_contact_date), "MMM d")}`}
@@ -119,7 +119,7 @@ export default async function DashboardPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-500">No follow-ups due</p>
+              <p className="text-sm text-rda-brown/70">No follow-ups due</p>
             )}
           </CardContent>
         </Card>
@@ -149,16 +149,16 @@ export default async function DashboardPage() {
                     <Link
                       key={doc.id}
                       href={`/clients/${client.id}`}
-                      className="flex items-center justify-between rounded-lg border p-3 transition-all duration-200 hover:border-gray-300 hover:bg-gray-50"
+                      className="flex items-center justify-between rounded-lg border p-3 transition-all duration-200 hover:border-rda-tan/50 hover:bg-rda-tan/10"
                     >
                       <div className="flex items-center gap-3">
-                        <FileText className="h-4 w-4 text-gray-400" />
+                        <FileText className="h-4 w-4 text-rda-tan" />
                         <div>
                           <p className="font-medium">
                             {doc.document_name ||
                               DOCUMENT_TYPE_LABELS[doc.document_type as DocumentType]}
                           </p>
-                          <p className="text-sm text-gray-500">
+                          <p className="text-sm text-rda-brown/70">
                             {client.company_name}
                           </p>
                         </div>
@@ -177,7 +177,7 @@ export default async function DashboardPage() {
                 })}
               </div>
             ) : (
-              <p className="text-sm text-gray-500">No documents expiring soon</p>
+              <p className="text-sm text-rda-brown/70">No documents expiring soon</p>
             )}
           </CardContent>
         </Card>
@@ -191,7 +191,7 @@ export default async function DashboardPage() {
             {activities.length > 0 ? (
               <ActivityFeed activities={activities} showTitle={false} maxItems={5} />
             ) : (
-              <div className="p-6 text-center text-sm text-gray-500">
+              <div className="p-6 text-center text-sm text-rda-brown/70">
                 No recent activity
               </div>
             )}

@@ -15,7 +15,7 @@ export default function NewClientPage() {
         </Button>
         <div>
           <h1 className="text-2xl font-bold">Add New Client</h1>
-          <p className="text-gray-600">Create a new client record</p>
+          <p className="text-rda-brown">Create a new client record</p>
         </div>
       </div>
 
